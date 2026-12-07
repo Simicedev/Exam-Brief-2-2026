@@ -3,20 +3,12 @@ import * as React from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowRight, MapPin, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, SearchX, X } from "lucide-react";
 import { ApiError, apiClient } from "../api/apiClient";
 import type { Venue } from "../api/interfaceHolidazeApi";
-import { Link } from "@tanstack/react-router";
-import { Button } from "../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../components/ui/card";
 import SkeletonCard from "@/components/skeletonCard/SkeletonCard";
+import VenueCard from "@/components/venueCard/VenueCard";
+import { toVenueCardData } from "@/lib/venue";
 
 type VenuesSearch = {
   city?: string;
@@ -273,133 +265,152 @@ function RouteComponent() {
     };
   }, [hasNextPage, hasPrevPage, safeCurrentPage, setPage]);
 
+  const activeFilters = [
+    search.query && { key: "query", label: `"${search.query}"` },
+    search.city && { key: "city", label: search.city },
+    search.country && { key: "country", label: search.country },
+    search.date && search.returnDate && {
+      key: "dates",
+      label: `${new Date(search.date).toLocaleDateString()} – ${new Date(search.returnDate).toLocaleDateString()}`,
+    },
+    search.guests && { key: "guests", label: `${search.guests} guests` },
+  ].filter((filter): filter is { key: string; label: string } => Boolean(filter));
+
+  const clearFilters = () => {
+    navigate({ to: "/venuesListRoute", search: {} });
+  };
+
+  const removeFilter = (key: string) => {
+    navigate({
+      to: "/venuesListRoute",
+      search: (prev) => {
+        const next = { ...prev, page: undefined };
+        if (key === "dates") {
+          next.date = undefined;
+          next.returnDate = undefined;
+        } else {
+          next[key as "query" | "city" | "country" | "guests"] = undefined;
+        }
+        return next;
+      },
+    });
+  };
+
+  const pagination = (
+    <nav aria-label="Pagination" className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={() => setPage(safeCurrentPage - 1)}
+        disabled={!hasPrevPage}
+        className="grid size-10 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-[#232c3d] shadow-sm transition hover:-translate-x-0.5 hover:border-amber-300 hover:bg-amber-50 disabled:pointer-events-none disabled:opacity-40"
+        aria-label="Go to previous page"
+      >
+        <ChevronLeft aria-hidden="true" className="size-4" />
+      </button>
+      <p className="min-w-24 rounded-full bg-slate-100 px-3 py-2 text-center text-sm font-medium text-slate-700" aria-live="polite">
+        Page {safeCurrentPage} of {totalPages}
+      </p>
+      <button
+        type="button"
+        onClick={() => setPage(safeCurrentPage + 1)}
+        disabled={!hasNextPage}
+        className="grid size-10 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-[#232c3d] shadow-sm transition hover:translate-x-0.5 hover:border-amber-300 hover:bg-amber-50 disabled:pointer-events-none disabled:opacity-40"
+        aria-label="Go to next page"
+      >
+        <ChevronRight aria-hidden="true" className="size-4" />
+      </button>
+    </nav>
+  );
+
   return (
-    <section className="space-y-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-black">
-          {search.city && search.country
-            ? `Venues in ${search.city}, ${search.country}`
-            : isAreaView
-              ? `Destinations in ${search.country}`
-              : "Explore all venues"}
-        </h1>
-
-        <div className="flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => setPage(safeCurrentPage - 1)}
-            disabled={!hasPrevPage}
-            className="rounded border px-3 py-2 text-sm text-black cursor-pointer disabled:opacity-40"
-            aria-label="Go to previous page"
-          >
-            &larr;
-          </button>
-          <p className="text-sm text-slate-600">
-            Page {safeCurrentPage} of {totalPages}
+    <section className="mx-auto max-w-7xl space-y-6 p-6 text-left">
+      <header className="vc-fade-up flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold tracking-[0.2em] text-amber-700 uppercase">
+            {hasActiveFilters ? "Search results" : "All stays"}
           </p>
+          <h1 className="mt-1 font-serif text-3xl text-[#232c3d] sm:text-4xl">
+            {search.city && search.country
+              ? `Venues in ${search.city}, ${search.country}`
+              : isAreaView
+                ? `Destinations in ${search.country}`
+                : "Explore all venues"}
+          </h1>
+          {!isLoading && hasActiveFilters ? (
+            <p className="mt-1 text-sm text-slate-600">
+              {filteredVenues.length} {filteredVenues.length === 1 ? "venue matches" : "venues match"} your search
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          {pagination}
+          <p className="hidden text-xs text-slate-400 sm:block">Tip: use ← → keys to change page</p>
+        </div>
+      </header>
+
+      {activeFilters.length > 0 ? (
+        <div className="vc-fade-in flex flex-wrap items-center gap-2">
+          {activeFilters.map((filter) => (
+            <button
+              key={filter.key}
+              type="button"
+              onClick={() => removeFilter(filter.key)}
+              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900 transition hover:border-amber-300 hover:bg-amber-100"
+              aria-label={`Remove filter ${filter.label}`}
+            >
+              {filter.label}
+              <X aria-hidden="true" className="size-3 transition-transform group-hover:rotate-90" />
+            </button>
+          ))}
           <button
             type="button"
-            onClick={() => setPage(safeCurrentPage + 1)}
-            disabled={!hasNextPage}
-            className="rounded border px-3 py-2 text-sm text-black cursor-pointer disabled:opacity-40"
-            aria-label="Go to next page"
+            onClick={clearFilters}
+            className="cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-slate-600 underline-offset-4 hover:text-[#232c3d] hover:underline"
           >
-            &rarr;
+            Clear all
           </button>
-        </div>
-       
-      </div>
-
-      {isLoading ? (
-        <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
-          <p className="text-sm font-medium text-slate-800">{loadingLabel}</p>
-          <p className="text-xs text-slate-600">Please wait while we fetch available venues.</p>
         </div>
       ) : null}
 
-      <SkeletonCard isLoading={isLoading} />
+      {isLoading ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <span aria-hidden="true" className="size-2.5 animate-ping rounded-full bg-amber-500" />
+          <div>
+            <p className="text-sm font-medium text-slate-800">{loadingLabel}</p>
+            <p className="text-xs text-slate-600">Please wait while we fetch available venues.</p>
+          </div>
+        </div>
+      ) : null}
 
-      {!isLoading && filteredVenues.length === 0 && <p className="text-black">No venues found for this area.</p>}
+      <SkeletonCard isLoading={isLoading} variant="grid" />
+
+      {!isLoading && filteredVenues.length === 0 && (
+        <div className="vc-fade-up flex flex-col items-center gap-3 rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center">
+          <span className="grid size-14 place-items-center rounded-full bg-white text-slate-400 shadow-sm">
+            <SearchX aria-hidden="true" className="size-6" />
+          </span>
+          <p className="text-lg font-semibold text-[#232c3d]">No venues found for this area.</p>
+          <p className="max-w-sm text-sm text-slate-600">Try different dates, fewer filters or another destination.</p>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-2 cursor-pointer rounded-full bg-[#232c3d] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#35445c]"
+            >
+              Clear filters
+            </button>
+          ) : null}
+        </div>
+      )}
 
       {!isLoading && filteredVenues.length > 0 && (
         <>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visibleVenues.map((venue) => {
-            const clampedRating = Math.max(0, Math.min(5, venue.rating ?? 0));
-            const roundedRating = Math.round(clampedRating);
-            const featuredAmenities = [
-              venue.meta?.wifi && "Wi-Fi",
-              venue.meta?.parking && "Parking",
-              venue.meta?.breakfast && "Breakfast",
-              venue.meta?.pets && "Pets welcome",
-            ].filter((amenity): amenity is string => Boolean(amenity));
-            const locationLabel = [venue.location.city, venue.location.country].filter(Boolean).join(", ");
-            
-            return (
-              <Card key={venue.id} className="group/card overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                <div className="h-52 overflow-hidden bg-slate-100">
-                  <img
-                    src={venue.media?.[0]?.url || ""}
-                    alt={venue.media?.[0]?.alt || venue.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                  />
-                </div>
-                <CardHeader className="gap-2 px-5 pb-2 pt-5">
-                  <CardTitle className="line-clamp-1 text-lg font-semibold text-[#232c3d]">{venue.name}</CardTitle>
-                  <CardDescription className="flex items-baseline gap-1 text-[#232c3d]">
-                    <span className="text-lg font-bold">${venue.price}</span>
-                    <span className="text-xs font-medium text-slate-500">/ night</span>
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3 px-5 pb-5">
-                  {locationLabel ? (
-                    <p className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
-                      <MapPin aria-hidden="true" className="size-4 shrink-0 text-amber-700" />
-                      <span className="line-clamp-1">{locationLabel}</span>
-                    </p>
-                  ) : null}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                      <Users aria-hidden="true" className="size-3.5 text-[#232c3d]" />
-                      Up to {venue.maxGuests} guests
-                    </span>
-                    <span
-                      className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800"
-                      aria-label={`${clampedRating.toFixed(1)} out of 5 stars`}
-                      title={`${clampedRating.toFixed(1)} / 5`}
-                    >
-                      <span aria-hidden="true" className="text-amber-600">
-                        {"★".repeat(roundedRating)}{"☆".repeat(5 - roundedRating)}
-                      </span>
-                      {clampedRating.toFixed(1)}
-                    </span>
-                  </div>
-                  {featuredAmenities.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {featuredAmenities.slice(0, 3).map((amenity) => (
-                        <span key={amenity} className="rounded-sm border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                          {amenity}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </CardContent>
-                <CardFooter className="mt-auto border-t border-slate-100 bg-slate-50/70 px-5 py-4">
-                  <Link to="/specificVenueRoute" search={{ id: venue.id }}>
-                    <Button
-                      size="sm"
-                      className="group/button h-10 w-full justify-between gap-2 rounded-full bg-[#232c3d] px-5 text-white shadow-sm transition-all hover:cursor-pointer hover:bg-[#35445c] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#e7b85c]"
-                    >
-                      View Details
-                      <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover/button:translate-x-1" />
-                    </Button>
-                  </Link>
-                </CardFooter>
-              </Card>
-            );
-          })}
-        </div>
-        
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {visibleVenues.map((venue, index) => (
+              <VenueCard key={venue.id} venue={toVenueCardData(venue)} index={index} />
+            ))}
+          </div>
+          {totalPages > 1 ? <div className="flex justify-center pt-2">{pagination}</div> : null}
         </>
       )}
     </section>

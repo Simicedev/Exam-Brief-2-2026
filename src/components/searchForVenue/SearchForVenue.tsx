@@ -356,7 +356,7 @@ export default function SearchForVenue() {
 					</button>
 					<form className={`${isSearchOpen ? "grid" : "hidden lg:grid"} flex-1 gap-2 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto]`} onSubmit={handleSubmit}>
 						<div className="relative min-w-0">
-							<label className="flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 shadow-sm">
+							<label className="flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 shadow-sm transition focus-within:border-amber-300 focus-within:shadow-md focus-within:ring-4 focus-within:ring-amber-100 hover:border-slate-300">
 								<Search className="size-4 shrink-0 text-muted-foreground" />
 								<div className="min-w-0 flex-1 text-left">
 									<span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -379,7 +379,7 @@ export default function SearchForVenue() {
 							{showSuggestions && draftQuery.trim().length >= 2 ? (
 								<div
 									ref={suggestionBoxRef}
-									className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-border bg-white p-2 shadow-xl"
+									className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-border bg-white p-2 shadow-xl vc-fade-up [animation-duration:0.25s]"
 								>
 									{suggestionSourceQuery.isLoading ? (
 										<p className="px-3 py-2 text-sm  text-black">Looking up destinations...</p>
@@ -408,7 +408,7 @@ export default function SearchForVenue() {
 							<button
 								type="button"
 								onClick={() => setOpenCalendar((current) => current === "checkIn" ? null : "checkIn")}
-								className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 text-left shadow-sm transition hover:bg-muted"
+								className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 text-left shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus-visible:border-amber-300 focus-visible:ring-4 focus-visible:ring-amber-100 focus-visible:outline-none"
 								aria-label="Open check-in calendar"
 							>
 								<CalendarDays className="size-4 shrink-0 text-muted-foreground" />
@@ -422,7 +422,7 @@ export default function SearchForVenue() {
 							<input type="hidden" name="date" value={draftDate} />
 
 							{openCalendar === "checkIn" ? (
-								<div className="absolute left-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-border bg-white p-3 shadow-xl">
+								<div className="absolute left-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-border bg-white p-3 shadow-xl vc-fade-up [animation-duration:0.25s]">
 									<SearchToolbarCalendar
 										selected={selectedCheckIn}
 										onSelect={handleCheckInSelect}
@@ -437,7 +437,7 @@ export default function SearchForVenue() {
 							<button
 								type="button"
 								onClick={() => setOpenCalendar((current) => current === "checkOut" ? null : "checkOut")}
-								className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 text-left shadow-sm transition hover:bg-muted"
+								className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 text-left shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus-visible:border-amber-300 focus-visible:ring-4 focus-visible:ring-amber-100 focus-visible:outline-none"
 								aria-label="Open return date picker"
 							>
 								<CalendarDays className="size-4 shrink-0 text-muted-foreground" />
@@ -451,7 +451,7 @@ export default function SearchForVenue() {
 							<input type="hidden" name="returnDate" value={draftReturnDate} />
 
 							{openCalendar === "checkOut" ? (
-								<div className="absolute left-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-border bg-white p-3 shadow-xl">
+								<div className="absolute left-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-border bg-white p-3 shadow-xl vc-fade-up [animation-duration:0.25s]">
 									<SearchToolbarCalendar
 										selected={selectedReturnDate}
 										onSelect={handleReturnDateSelect}
@@ -462,7 +462,7 @@ export default function SearchForVenue() {
 							) : null}
 						</div>
 
-						<label className="flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 shadow-sm">
+						<label className="flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 shadow-sm transition focus-within:border-amber-300 focus-within:shadow-md focus-within:ring-4 focus-within:ring-amber-100 hover:border-slate-300">
 							<Users className="size-4 shrink-0 text-muted-foreground" />
 							<div className="min-w-0 flex-1 text-left">
 								<span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -482,7 +482,7 @@ export default function SearchForVenue() {
 
 						<button
 							type="submit"
-							className="inline-flex h-14 items-center justify-center rounded-2xl bg-(--main-color) px-5 text-sm font-semibold text-white transition hover:opacity-90"
+							className="inline-flex h-14 cursor-pointer items-center justify-center rounded-2xl bg-(--main-color) px-5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#35445c] hover:shadow-lg active:translate-y-0"
 						>
 							Search
 						</button>

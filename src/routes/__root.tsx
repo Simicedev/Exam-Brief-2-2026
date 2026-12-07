@@ -17,7 +17,10 @@ function RootComponent() {
       <NavBar />
       {hideVenueSearch ? null : <SearchForVenue />}
       <main className="flex-1">
-        <Outlet />
+        {/* Re-keying on the path replays a short fade between pages */}
+        <div key={pathname} className="vc-fade-in">
+          <Outlet />
+        </div>
       </main>
       <ReactQueryDevtools initialIsOpen={false} />
       <Footer />

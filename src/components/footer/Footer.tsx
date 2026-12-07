@@ -15,20 +15,22 @@ export default function Footer() {
 		<footer className="border-t border-white/15 bg-(--main-color) text-white">
 			<div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 text-left sm:px-6 md:grid-cols-[1.6fr_1fr_1fr] lg:px-8">
 				<div className="space-y-3">
-					<p className="text-sm font-semibold tracking-[0.24em] uppercase text-white">VayCay</p>
+					<p className="text-sm font-semibold tracking-[0.24em] uppercase text-white">
+						VayCay<span className="text-amber-300">.</span>
+					</p>
 					<p className="max-w-md text-sm leading-6 text-white/75">
 						A clean booking experience for travellers and venue managers, adapted to the route structure in this project.
 					</p>
 				</div>
 
 				<div>
-					<p className="text-sm font-semibold text-white underline">Browse</p>
+					<p className="text-sm font-semibold text-white">Browse</p>
 					<div className="mt-3 space-y-2">
 						{browseLinks.map((item) => (
 							<Link
 								key={item.to}
 								to={item.to}
-								className="block text-sm text-white/75 transition hover:text-white"
+								className="block w-fit text-sm text-white/75 transition hover:translate-x-1 hover:text-amber-200"
 							>
 								{item.label}
 							</Link>
@@ -37,26 +39,26 @@ export default function Footer() {
 				</div>
 
 				<div>
-					<p className="text-sm font-semibold text-white underline">Account</p>
+					<p className="text-sm font-semibold text-white">Account</p>
 					<div className="mt-3 space-y-2 text-sm text-white/75">
 						{session ? (
 							<>
 								<p>Signed in as {session.name}</p>
-								<Link to="/profileRoute" className="block transition hover:text-white">
+								<Link to="/profileRoute" className="block w-fit transition hover:translate-x-1 hover:text-amber-200">
 									Go to profile
 								</Link>
 								{session.venueManager ? (
-									<Link to="/createVenueRoute" className="block transition hover:text-white">
+									<Link to="/createVenueRoute" className="block w-fit transition hover:translate-x-1 hover:text-amber-200">
 										Create a venue
 									</Link>
 								) : null}
 							</>
 						) : (
 							<>
-								<Link to="/loginRoute" className="block transition hover:text-white">
+								<Link to="/loginRoute" className="block w-fit transition hover:translate-x-1 hover:text-amber-200">
 									Login
 								</Link>
-								<Link to="/registerRoute" className="block transition hover:text-white">
+								<Link to="/registerRoute" className="block w-fit transition hover:translate-x-1 hover:text-amber-200">
 									Register
 								</Link>
 							</>

@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DayPicker, type Matcher } from "react-day-picker";
 import "react-day-picker/style.css";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Car, Check, Coffee, PawPrint, Wifi, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ApiError, apiClient } from "../api/apiClient";
 import type { Venue } from "../api/interfaceHolidazeApi";
@@ -223,11 +223,14 @@ function SpecificVenueRoute() {
   if (isLoading) {
     return (
       <section className="mx-auto max-w-6xl space-y-4 p-6">
-        <h1 className="text-2xl font-semibold text-black">Loading venue...</h1>
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="h-40 animate-pulse rounded-2xl bg-slate-200" />
-          <div className="h-40 animate-pulse rounded-2xl bg-slate-200" />
-          <div className="h-40 animate-pulse rounded-2xl bg-slate-200" />
+        <h1 className="sr-only">Loading venue...</h1>
+        <div role="status" aria-label="Loading venue" className="space-y-6">
+          <div className="vc-shimmer h-8 w-2/3 rounded-full" />
+          <div className="vc-shimmer h-72 rounded-3xl sm:h-100" />
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="vc-shimmer h-40 rounded-2xl md:col-span-2" />
+            <div className="vc-shimmer h-40 rounded-2xl" />
+          </div>
         </div>
       </section>
     );
@@ -313,24 +316,25 @@ function SpecificVenueRoute() {
 
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="mt-1 text-2xl font-semibold text-black sm:text-3xl">{getTitle(venue)}</h1>
+          <h1 className="vc-fade-up mt-1 text-2xl font-semibold text-[#232c3d] sm:text-3xl">{getTitle(venue)}</h1>
         </div>
        
       </div>
 
-      <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <article className="vc-fade-up overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5" style={{ "--vc-delay": "80ms" } as React.CSSProperties}>
         <div className="relative h-72 w-full sm:h-100">
           {activeImage ? (
             <img
+              key={activeImage}
               src={activeImage}
               alt={galleryImages.find((item) => item.url === activeImage)?.alt || venue.name}
-              className="h-full w-full object-cover"
+              className="vc-ken-burns h-full w-full object-cover"
             />
           ) : (
             <div className="grid h-full w-full place-items-center bg-slate-100 text-slate-500">No image</div>
           )}
           <div className="absolute inset-0 bg-linear-to-t from-black/65 via-black/20 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
+          <div className="absolute bottom-0 left-0 right-0 p-4 text-left sm:p-6">
             <h2 className="max-w-3xl text-xl font-semibold text-white sm:text-2xl">{venue.name}</h2>
             <p className="mt-1 text-sm text-white/90">{venue.location.city || "Unknown city"}, {venue.location.country || "Unknown country"}</p>
           </div>
@@ -344,7 +348,7 @@ function SpecificVenueRoute() {
                     key={`${item.url}-${index}`}
                     type="button"
                     onClick={() => setActiveImage(item.url)}
-                    className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-2xl border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isActive ? "border-white shadow-lg" : "border-white/35 opacity-80 hover:opacity-100"}`}
+                    className={`relative h-16 w-24 shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${isActive ? "scale-105 border-amber-200 shadow-lg" : "border-white/35 opacity-75 hover:-translate-y-1 hover:opacity-100"}`}
                     aria-label={`Show image ${index + 1}`}
                   >
                     <img src={item.url} alt={item.alt || `${venue.name} media ${index + 1}`} className="h-full w-full object-cover" />
@@ -366,7 +370,7 @@ function SpecificVenueRoute() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
-          <article className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <article className="vc-fade-up space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6" style={{ "--vc-delay": "160ms" } as React.CSSProperties}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-black">Book this venue</h2>
@@ -376,7 +380,7 @@ function SpecificVenueRoute() {
                     : `Reserve your stay for up to ${venue.maxGuests} guests.`}
                 </p>
               </div>
-              <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+              <div className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
                 ${venue.price} / night
               </div>
             </div>
@@ -409,7 +413,7 @@ function SpecificVenueRoute() {
                       </button>
                       <input type="hidden" name="dateFrom" value={bookingForm.dateFrom} />
                       {openCalendar === "checkIn" ? (
-                        <div className="absolute left-0 top-[calc(100%+0.5rem)] z-30 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+                        <div className="vc-fade-up absolute left-0 top-[calc(100%+0.5rem)] z-30 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl" style={{ "--vc-delay": "0ms", animationDuration: "0.25s" } as React.CSSProperties}>
                           <BookingCalendar
                             selected={selectedCheckIn}
                             onSelect={handleCheckInSelect}
@@ -436,7 +440,7 @@ function SpecificVenueRoute() {
                       </button>
                       <input type="hidden" name="dateTo" value={bookingForm.dateTo} />
                       {openCalendar === "checkOut" ? (
-                        <div className="absolute left-0 top-[calc(100%+0.5rem)] z-30 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+                        <div className="vc-fade-up absolute left-0 top-[calc(100%+0.5rem)] z-30 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl" style={{ "--vc-delay": "0ms", animationDuration: "0.25s" } as React.CSSProperties}>
                           <BookingCalendar
                             selected={selectedCheckOut}
                             onSelect={handleCheckOutSelect}
@@ -470,7 +474,7 @@ function SpecificVenueRoute() {
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                   <p className="text-sm text-slate-600">Your booking request will be submitted immediately if the dates are valid.</p>
-                  <Button className="cursor-pointer" type="submit" disabled={bookingMutation.isPending}>
+                  <Button className="h-10 cursor-pointer rounded-full bg-[#232c3d] px-6 text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#35445c] hover:shadow-lg active:translate-y-0" type="submit" disabled={bookingMutation.isPending}>
                     {bookingMutation.isPending ? "Booking..." : "Reserve now"}
                   </Button>
                 </div>
@@ -478,13 +482,13 @@ function SpecificVenueRoute() {
             )}
           </article>
 
-          <article className="space-y-2 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <article className="vc-fade-up space-y-2 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6" style={{ "--vc-delay": "220ms" } as React.CSSProperties}>
             <h2 className="text-lg font-semibold text-black">Description</h2>
             <p className="text-slate-700">{venue.description || "No description provided."}</p>
           </article>
 
           {isOwner ? (
-            <article className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <article className="vc-fade-up space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6" style={{ "--vc-delay": "240ms" } as React.CSSProperties}>
               <h2 className="text-lg font-semibold text-black">Bookings</h2>
               {bookings.length === 0 ? (
                 <p className="text-slate-600">No bookings yet.</p>
@@ -511,7 +515,7 @@ function SpecificVenueRoute() {
         </div>
 
         <aside className="flex flex-col space-y-6 lg:col-span-4">
-          <article className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <article className="vc-fade-up space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6" style={{ "--vc-delay": "240ms" } as React.CSSProperties}>
             <h2 className="text-lg font-semibold text-black">Location</h2>
             <div className="grid gap-3">
               <InfoItem label="Address" value={venue.location.address || "N/A"} />
@@ -521,7 +525,7 @@ function SpecificVenueRoute() {
             </div>
           </article>
 
-          <article className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <article className="vc-fade-up space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6" style={{ "--vc-delay": "240ms" } as React.CSSProperties}>
             <h2 className="text-lg font-semibold text-black">Facilities</h2>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
               <FacilityItems label="Wifi" enabled={venue.meta.wifi} />
@@ -531,7 +535,7 @@ function SpecificVenueRoute() {
             </ul>
           </article>
 
-          <article className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <article className="vc-fade-up space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6" style={{ "--vc-delay": "240ms" } as React.CSSProperties}>
             <h2 className="text-lg font-semibold text-black">Owner</h2>
             {venue.owner ? (
               <>
@@ -600,8 +604,8 @@ function BookingCalendar({
           weekday: "text-center text-xs font-medium uppercase tracking-wide text-slate-400",
           week: "mt-1 grid grid-cols-7",
           day: "grid place-items-center p-0",
-          day_button: "grid size-10 place-items-center rounded-xl text-sm text-slate-800 transition hover:bg-slate-100",
-          selected: "!bg-black !text-white hover:!bg-black",
+          day_button: "grid size-10 cursor-pointer place-items-center rounded-xl text-sm text-slate-800 transition hover:bg-amber-50 hover:text-amber-900",
+          selected: "!bg-[#232c3d] !text-white hover:!bg-[#232c3d] shadow-md",
           today: "font-semibold text-black ring-1 ring-slate-200",
           disabled: "opacity-100",
           outside: "text-slate-300",
@@ -620,17 +624,35 @@ function BookingCalendar({
 
 function InfoItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+    <div className="rounded-xl border border-slate-200 bg-white/80 p-3 transition duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:bg-amber-50/40 hover:shadow-sm">
       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">{label}</p>
       <p className="mt-1 line-clamp-3 text-sm text-slate-800">{value}</p>
     </div>
   );
 }
 
+const facilityIcons: Record<string, LucideIcon> = {
+  Wifi,
+  Parking: Car,
+  Breakfast: Coffee,
+  Pets: PawPrint,
+};
+
 function FacilityItems({ label, enabled }: { label: string; enabled: boolean }) {
+  const Icon = facilityIcons[label];
+
   return (
-    <li className={`rounded-xl border px-3 py-2 text-sm ${enabled ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
-      <span className="font-medium">{label}</span>: {enabled ? "Available" : "Unavailable"}
+    <li className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-sm ${enabled ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
+      {Icon ? (
+        <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${enabled ? "bg-emerald-100" : "bg-slate-100"}`}>
+          <Icon aria-hidden="true" className="size-4" />
+        </span>
+      ) : null}
+      <span className="flex-1 text-left">
+        <span className="font-medium">{label}</span>
+        <span className="sr-only">: {enabled ? "Available" : "Unavailable"}</span>
+      </span>
+      {enabled ? <Check aria-hidden="true" className="size-4" /> : <X aria-hidden="true" className="size-4" />}
     </li>
   );
 }
