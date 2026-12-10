@@ -54,6 +54,7 @@ export default function NavBar() {
 	const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
 	const [accountMenuOpen, setAccountMenuOpen] = React.useState(false)
 	const [session, setSession] = React.useState(() => getStoredSession())
+	const [scrolled, setScrolled] = React.useState(false)
 	const accountMenuRef = React.useRef<HTMLDivElement | null>(null)
 
 	React.useEffect(() => {
@@ -71,6 +72,13 @@ export default function NavBar() {
 			window.removeEventListener("storage", syncSession)
 			window.removeEventListener("focus", syncSession)
 		}
+	}, [])
+
+	React.useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 8)
+		onScroll()
+		window.addEventListener("scroll", onScroll, { passive: true })
+		return () => window.removeEventListener("scroll", onScroll)
 	}, [])
 
 	React.useEffect(() => {
@@ -115,7 +123,12 @@ export default function NavBar() {
 	}
 
 	return (
-		<header className="sticky top-0 z-50 border-b bg-(--main-color) backdrop-blur">
+		<header
+			className={cn(
+				"sticky top-0 z-50 border-b border-white/10 bg-(--main-color)/95 backdrop-blur-md transition-shadow duration-300",
+				scrolled && "shadow-lg shadow-slate-900/25",
+			)}
+		>
 			<nav className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
 				<div className="flex items-center gap-3">
 					<button
@@ -130,9 +143,9 @@ export default function NavBar() {
 
 					<Link
 						to="/homeRoute"
-						className="inline-flex items-center gap-3 rounded-xl px-2 py-1 text-left text-white transition hover:bg-white/10"
+						className="group/logo inline-flex items-center gap-3 rounded-xl px-2 py-1 text-left text-white transition hover:bg-white/10"
 					>
-						<span className="inline-flex size-10 items-center justify-center rounded-2xl bg-foreground text-background shadow-sm">
+						<span className="inline-flex size-10 items-center justify-center rounded-2xl bg-foreground text-background shadow-sm transition-transform duration-300 group-hover/logo:-rotate-6 group-hover/logo:scale-105">
 							<Hotel className="size-5" />
 						</span>
 						<span className="hidden sm:block">
@@ -152,13 +165,17 @@ export default function NavBar() {
 									to={item.to}
 									className={cn(
 										"group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-lg px-2.5 py-1.5 text-sm font-medium transition-all outline-none hover:bg-white/10 focus:bg-white/10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-popup-open:bg-white/10 data-popup-open:hover:bg-white/10 data-open:bg-white/10 data-open:hover:bg-white/10 data-open:focus:bg-white/10",
-										"h-10 rounded-full px-4",
+										"relative h-10 rounded-full px-4",
 										isActiveRoute(pathname, item.to)
 											? "bg-white/15 text-white hover:bg-white/20 hover:text-white focus:bg-white/20"
 											: "bg-transparent text-white/80 hover:text-white",
 									)}
+									aria-current={isActiveRoute(pathname, item.to) ? "page" : undefined}
 								>
 									{item.name}
+									{isActiveRoute(pathname, item.to) ? (
+										<span aria-hidden="true" className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-amber-300" />
+									) : null}
 								</Link>
 							</NavigationMenuItem>
 						))}
@@ -176,7 +193,7 @@ export default function NavBar() {
 							</Link>
 							<Link
 								to="/registerRoute"
-								className="inline-flex rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition hover:opacity-90"
+								className="inline-flex rounded-full bg-amber-200 px-4 py-2 text-sm font-semibold text-[#232c3d] shadow-sm transition hover:-translate-y-0.5 hover:bg-amber-100 hover:shadow-md active:translate-y-0"
 							>
 								Register
 							</Link>
@@ -202,7 +219,7 @@ export default function NavBar() {
 							</button>
 
 							{accountMenuOpen ? (
-								<div className="absolute right-0 mt-3 w-60 rounded-2xl border border-border bg-background p-2 shadow-2xl shadow-black/10">
+								<div className="vc-fade-up absolute right-0 mt-3 w-60 rounded-2xl border border-border bg-background p-2 shadow-2xl shadow-black/10 [animation-duration:0.25s]">
 									<div className="border-b border-border px-3 py-2">
 										<p className="text-sm font-medium text-foreground">{session.name}</p>
 										<p className="truncate text-xs text-muted-foreground">{session.email}</p>
@@ -244,7 +261,7 @@ export default function NavBar() {
 			</nav>
 
 			{mobileMenuOpen ? (
-				<div className="border-t border-white/15 px-4 py-4 sm:hidden">
+				<div className="vc-fade-in border-t border-white/15 px-4 py-4 sm:hidden">
 					<div className="space-y-2">
 						{visibleNavigation.map((item) => (
 							<Link
